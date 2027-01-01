@@ -1,0 +1,20 @@
+{
+  "rule_only": {
+    "total": 36,
+    "correct": 24,
+    "model_calls": 0,
+    "unnecessary_hold": 12
+  },
+  "model": {
+    "total": 36,
+    "correct": 36,
+    "model_calls": 36,
+    "unnecessary_hold": 0
+  },
+  "gated_live": {
+    "total": 36,
+    "correct": 36,
+    "model_calls": 12,
+    "unnecessary_hold": 0
+  }
+}
