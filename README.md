@@ -86,7 +86,7 @@ The full story, with what went wrong, is in [What I hand to my Mac, and what I d
 | Model | Qwen4-35B-A3B, compressed to about 4 bits |
 | Engines | Splash every day, llama.cpp when I need a second opinion |
 | Machine | MacBook Pro, M5 Pro, 48 GB |
-| Building it | Claude Code and Codex wrote most of the page with me. The questions, the experiments and the decisions are mine |
+| Building it | AI coding tools wrote most of the page with me. The questions, the experiments and the decisions are mine |
 
 ## Where the ideas came from
 
