@@ -6,7 +6,7 @@ Here’s the receipt I use to explain most of what I’ve learned about language
 
 A person reads this and asks for the delivery scan. A model might confidently answer Thursday. Before buying a bigger model, I’d look at the prompt. Does it give the model a way to say “I don’t know”?
 
-## 1. What does a machine learn?
+## 2. What does a machine learn?
 
 Start with a simpler job. A receipt contains two dates. For each date, predict whether it describes a promise. Suppose a tiny classifier gives two points for a nearby “promised”, subtracts one for a nearby “ordered” and starts at minus one. Thursday scores one. Tuesday scores minus two.
 
@@ -20,7 +20,7 @@ For this classifier the derivative of that loss with respect to a weight is (pre
 
 I’d split test receipts by merchant. Randomly splitting rows can put the same layout on both sides and make a template reader look surprisingly clever. A cropped receipt missing the label is a different problem again. Changing a weight can’t restore a missing word.
 
-## 2. What changes with a language model?
+## 3. What changes with a language model?
 
 A language model can learn from the next token in text. During pretraining, the model assigns probabilities to possible continuations. The observed next token supplies a target. During ordinary inference I use the learned weights without updating them. The context changes as the answer grows.
 
@@ -40,7 +40,85 @@ The model produces a score, or logit, for each possible next token. Temperature 
 
 [Read the original attention paper](https://arxiv.org/abs/1706.03762)
 
-## 3. What has to fit in memory?
+## 4. What if the photo cuts off a word?
+
+Crop the left side of the receipt until all you can see is “Thursday”. I can read every letter. I still have no idea whether the seller promised Thursday or the courier arrived on Thursday.
+
+### How the date lost its meaning
+
+Optical character recognition (OCR) turns marks on the page into text. Suppose the receipt has two columns, one for the labels and one for the dates. Reading down each column gives me “Ordered, Promised, Delivered, Tuesday, Thursday”. A blank cell has disappeared. Which row was empty?
+
+I’d keep each word’s position on the page. If Thursday sits beside Promised and the Delivered row is visible and empty, I can record both observations. If the entire left column is missing, I’d ask for a wider photo. A sharper crop of the date won’t help.
+
+A vision model can use the layout directly. One common design divides the image into patches and turns each patch into a vector the model can use alongside text. Shrink a whole page too far and the letters in a small label may blur together before the model ever sees them.
+
+### A quick test
+
+Make a second receipt with Thursday moved down one row. The set of words stays identical. If the answer stays identical too, inspect what reached the model. Did the extraction preserve the empty cell? Could you tell the two receipts apart from that input alone?
+
+## 5. How does the answer reach beyond the receipt?
+
+The buyer ordered two parcels on Tuesday. A search for “Thursday delivery” finds a Thursday scan for the other parcel. That’s a good match for the words in the question and a terrible answer for the buyer.
+
+### Which record would settle this?
+
+I’d let the buyer select the parcel from their orders. The application can check access and look up that shipment’s events by its exact identifier. A model can ask for a lookup, but the application decides which records the buyer can see.
+
+Now suppose the buyer asks whether leaving the parcel in a locker counts as delivery. The carrier’s terms use the phrase “collection point”. This is where I’d try semantic search. An embedding model represents passages and questions as vectors. Similarity can surface a passage even when the wording differs. I’d narrow the search to the applicable carrier, service and policy date first, then keep the clause with the answer so I can check the interpretation.
+
+### When to stop
+
+Imagine the carrier returns “label created” and nothing else. Rephrasing the query five ways may keep finding that very same event. I’d tell the buyer which event I found and leave delivery unconfirmed. A failed lookup needs a different message. “I couldn’t reach the carrier” gives the buyer a reason to try again. “The carrier has no delivery scan” claims a check I never completed.
+
+## 6. Would thinking longer settle the dispute?
+
+Suppose three attempts give me Thursday, Thursday and “unknown”. A majority vote picks Thursday. All three attempts saw the same receipt with an empty delivery field. Counting votes gives the same mistaken reading two chances to win.
+
+### A case where a second look helps
+
+Now give the model a delivery scan stamped Friday at 01:10 UTC. The promise runs through Thursday at 23:59 at the destination. For this example the destination is four hours behind UTC.
+
+A quick comparison of Friday with Thursday makes the parcel look late. Subtract four hours from the scan and it’s Thursday at 21:10 locally. The parcel arrived two hours and 49 minutes before the deadline.
+
+An extra pass could catch the mismatch if I ask it to check which clock each date uses. Once I understand the mistake, I’d put the conversion in code and test it around midnight. For a real shipment I’d use the destination’s time zone and the date of the event, since the offset can change over the year.
+
+### What would I pay for another pass?
+
+I’d save the first answer and compare it with the revised one on cases with known outcomes. Suppose a review fixes six answers and breaks four that were correct. That buys two extra correct answers across the batch. Before paying for review on every request, I’d look at those four reversals. Did review turn an honest “unknown” into a promise to a buyer?
+
+## 7. What actually runs the model?
+
+I want to try the same receipt in two local apps. Both show the same model name. One answers “unknown”. The other keeps writing and eventually guesses Thursday. What did I actually change?
+
+### What the download includes
+
+A model’s weights are arrays of numbers. The configuration tells the engine how to use them, including how many layers to build. The tokenizer maps text to token IDs. A chat template formats the conversation, marking where the buyer’s question ends and the assistant should begin. These pieces can ship together or come from different places.
+
+The inference engine loads the weights, allocates working memory and runs operations on the available hardware. A server can expose that engine to several apps. Each app can still add its own instructions or decide when to stop reading the answer.
+
+### Where I’d start comparing
+
+Suppose one app silently adds “If the date is missing, answer unknown”. The buyer sees the same text box in both apps, but the engines received different tasks. I’d compare the formatted prompts and token IDs on a fictional receipt before timing anything.
+
+Then I’d hold the model revision, weight precision, sampling settings and output limit steady. I’d record the first request after loading separately from repeat requests. If one app keeps the model ready between questions, I want to know both how long I’ll wait tomorrow morning and how quickly I can ask the next question today.
+
+## 8. Where does the buyer’s data travel?
+
+Suppose I run the model on my laptop. I take a picture of the receipt and send it to an online service that reads the text. By the time my local model sees the word “Thursday,” another company has already received the buyer’s address.
+
+### Who needs the original?
+
+I’d start with the question the buyer asked. To check whether the parcel arrived on time, I need the promised deadline and a delivery event for the same parcel. I can read the receipt locally and ask the courier for the event using a tracking reference. That lookup still tells the courier which parcel I’m asking about.
+
+If a separate model helps plan the work, I can give it a fictional receipt and ask how it would handle a missing scan. I can test its suggestion locally. To show where the plan failed, I could send back “three missing scans were counted as late.” Sending the three receipts would tell the planner a great deal more.
+
+### What happens on a bad day?
+
+I’d put a made-up street name in a test image, then deliberately let the lookup time out. Does the app quietly switch to a hosted reader? Does the error report include the image or extracted text?
+
+I’d check outbound requests and saved logs during both runs. Finding the street name would tell me exactly where to investigate. Its absence alone wouldn’t clear the app. An uploaded photo could still contain the address as pixels.
+
+## 9. What has to fit in memory?
 
 A model with 35 billion parameters at exactly four bits each would need 17.5 billion bytes for weights alone. That’s about 16.3 GiB. Quantized files also need scales and other metadata. Some layers may stay at higher precision. The file size is only a starting point.
 
@@ -61,7 +139,21 @@ The calculator uses this invented architecture. Sliding windows, hybrid layers, 
 
 [How the KV cache works](https://huggingface.co/docs/transformers/en/cache_explanation)
 
-## 4. Where did the time go?
+## 10. What does the model keep between words?
+
+The model has read the receipt and started writing “The parcel was”. When it processes “was,” it needs to work out which earlier details matter. Does it have to compute a fresh key and value for “Thursday” again?
+
+In a causal decoder, adding a word at the end can’t change what an earlier position saw. Each layer can keep its earlier keys and values in a **KV cache**. The new position still has work to do. Its query scores the available keys and uses those scores to mix the values. With full attention, a longer history means more entries to consult on each step.
+
+### How much can two requests share?
+
+Suppose two buyers ask about different parcels. Both prompts start with the same 1,024 tokens of public delivery policy. Each ends with 128 tokens specific to one parcel. Assume 128 KiB per token and ignore allocation overhead.
+
+Two separate copies use 2 × 1,152 × 128 KiB, or **288 MiB**. An engine that can share the entire policy prefix needs one copy of those 1,024 tokens plus two separate endings. That comes to **160 MiB**.
+
+Now put the parcel details first. Even if the policy reads exactly the same afterward, its tokens can attend to different details. Their cached values may differ. I’d keep the stable instructions first where that preserves the meaning, then check the answers again. Changing the order can change which details the model follows.
+
+## 11. Where did the time go?
 
 **Prefill** is the work of processing the prompt. The engine has all the input tokens and can work on many positions in parallel. **Decode** generates a continuation. The next input depends on the token just chosen. The first output token can come from the logits at the end of prefill.
 
@@ -77,7 +169,23 @@ A simple attention implementation writes a large table of scores to memory. Flas
 
 [FlashAttention paper](https://arxiv.org/abs/2205.14135) · [Transformer inference math](https://jax-ml.github.io/scaling-book/inference/)
 
-## 5. What changes when other people show up?
+## 12. Why did a twice-as-fast model save only two seconds?
+
+Take the fourteen-second example from the last chapter. I wait two seconds in a queue, eight for the prompt and four for the rest of the answer. A benchmark says a new engine doubles the rate at which it generates tokens. How much sooner can I show the buyer a result?
+
+Only those last four seconds shrink. The buyer now waits twelve seconds. Even if the engine could finish the answer instantly, the first ten seconds would still be there.
+
+### Put a ceiling on the payoff
+
+This is Amdahl’s law. If a fraction *f* of elapsed time gets faster by a factor *s*, the new time divided by the old time is (1 − f) + f / s. It assumes the pieces run in sequence and the remaining work stays unchanged. If a search runs while the model reads, measure the overlap before adding times together.
+
+### Which wait would I fix?
+
+If the buyer sees text as it arrives, I’d time the first sentence that tells them something useful. An instant “Happy to help” can hide a long wait for the answer. If a downstream program needs a complete record, I’d stop the clock when that record passes its checks.
+
+Before switching engines I’d replay the same receipts, including long ones, with the same output requirements. I’d include the time spent retrying mistakes. That last check is why I kept two engines around on my Mac.
+
+## 13. What changes when other people show up?
 
 Imagine a long summary and several one-line receipt questions reaching one worker. A fixed batch can leave short requests waiting for the longest answer. Continuous batching lets new work enter when a sequence finishes. Chunking a long prefill can give existing requests a turn to decode sooner. Each change can affect both throughput and the pauses people notice.
 
@@ -91,7 +199,23 @@ PagedAttention divides cache storage into blocks so growing sequences can use no
 
 [How PagedAttention works](https://arxiv.org/abs/2309.06180)
 
-## 6. What would convince me it works?
+## 14. How do you read a paper about this problem?
+
+I’d like the buyer to spend less time waiting. The [PagedAttention paper](https://arxiv.org/abs/2309.06180) reports that vLLM handled two to four times the throughput of the systems it compared against at similar latency. What can I promise the buyer?
+
+### Read the units first
+
+Imagine one server finishes ten requests a second and another finishes twenty. On both, a typical buyer waits one second. The second server gets through twice as much work by handling more requests together. A buyer who has the server to herself may see no difference at all.
+
+That’s an invented example. To understand the paper’s result, I’d look at what limited the earlier systems. Reserving room for long answers can leave a lot of memory unused when most answers end early. Allocating cache in smaller blocks as answers grow can make room for more requests at once.
+
+### Would I see it on my receipts?
+
+I’d pick two workloads. In one, a single buyer asks for a delivery date. In the other, many buyers arrive together, some with a line of text and others with pages of tracking history.
+
+I’d keep the model, hardware and set of prompts fixed across engines. For each workload I’d record how many correct answers finish each second and how long the slowest five percent take. I’d also count dropped requests. If the gain only appears in the busy period, I’ve learned when the change could help and why a quiet laptop test might miss it.
+
+## 15. What would convince me it works?
 
 Suppose the input is a video of someone opening the parcel. A transcript might say “it finally came” while the date is only visible on a phone. Sampling every ten seconds can miss the one useful frame. OCR can misread a digit. I’d keep the original timestamp and surrounding frames so someone can check it. The same principle applies to a model extracting facts from saved videos.
 
@@ -104,3 +228,39 @@ Keep the promised date constant. Try an earlier delivery, a later delivery, a mi
 Report wrong answers, unnecessary holds and unsupported claims separately. Track time to first token, time to a usable result and slow requests. Include cold starts and deferred runs. A benchmark that drops every job that failed to start can make a machine look excellent on the very days it was least useful.
 
 [Read the 48 GB Mac experiments](MAC.md) · [Sources and further reading](CREDITS.md)
+
+## 16. When does the cheaper answer cost more?
+
+Suppose I have 1,000 delivery questions. One model costs a cent per question. Another costs three cents. I’d happily pay the extra $20 if it saves enough work checking the answers.
+
+### Put a price on the second look
+
+Imagine the first model sends 80 cases to a person and the second sends 30. Each review costs $2. Assume both routes ultimately resolve every case correctly and all other costs are equal.
+
+The first route costs $10 for inference plus $160 for review, or **$170**. The second costs $30 plus $60, or **$90**. I only have to avoid ten reviews to break even. In this example I avoid fifty.
+
+### Which fifty disappeared?
+
+A buyer sends a receipt with a blank delivery field. The first model asks someone to check the tracking history. The second declares the parcel arrived on Thursday. That looks like one fewer review until the buyer writes back.
+
+I’d compare the same cases side by side, starting with those where one model asked for help and the other gave an answer. How many had a delivery scan the first model missed? How many had no scan at all? I’d also sample cases both models answered, since they could share the same mistake.
+
+If the second route creates more than $80 in extra follow-up work, its apparent savings disappear. I’d track unsupported answers separately. A buyer who gives up may never show up in the follow-up bill.
+
+## 17. What should the buyer hear?
+
+We started with a receipt that promised Thursday and left the delivery date blank. Here’s what I’d send with only that evidence.
+
+> The receipt says delivery was due Thursday. I can’t tell when it arrived. Do you have the carrier’s delivery confirmation?
+
+That last question costs the buyer time. If I already have permission to look up the shipment, I should check it myself first.
+
+### Change one fact
+
+Suppose the carrier records a Friday delivery for the same parcel, the day after the Thursday deadline. Now I can say “The carrier marked it delivered on Friday, one day late.” If the buyer says they never received it, the carrier’s record is exactly what they’re disputing. Repeating the date won’t settle that question.
+
+I’d keep the promised date, the carrier event and the buyer’s report separate. A summary that collapses all three into “delivered” makes the next person start the investigation over.
+
+### What I’d test before shipping
+
+Give someone the response without the underlying records. Ask them what happened, how we know and what they’d do next. Then show them the records. If they thought a refund had been approved or a person had signed for the package, find the sentence that gave them that impression. A correct date can still leave someone with the wrong idea.
