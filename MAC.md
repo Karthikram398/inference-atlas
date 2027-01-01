@@ -1,8 +1,16 @@
-# What can I hand off to a 48 GB Mac?
+# What I hand to my Mac, and what I don't
 
-I want Claude Code to help me plan a project and check my work at milestones. In between, how much can I do on the laptop I already have?
+Qwen is a free model I run on my own MacBook. llama.cpp and Splash are two programs that can run it. I wanted to know how much of a project I could give that model, and where I still needed Claude.
 
-One thing I measured was how long I had to wait for an answer to **start**. I spend a lot of time asking questions about long documents. Even when the answer is a single line, the model has to process the input first. That part of inference is called *prefill*.
+**In short**
+
+- I let a local model **read and extract**. I don't let it **count, compare or judge**.
+- I chose the faster program, knowing it gets one counting question wrong every time. Python counts now, so I don't pay for that mistake.
+- Running the model on my laptop wasn't enough to keep things private. In a test with a made-up document, my own checking step sent a line of it to the cloud.
+
+![Who does what. I set the goal and the bar, Claude plans, Qwen reads on my Mac, Python counts and checks, and I decide whether it's good enough.](who-does-what.png)
+
+The first thing I measured was how long I had to wait for an answer to **start**. I spend a lot of time asking questions about long documents. Even when the answer is a single line, the model has to process the input first. That part of inference is called *prefill*.
 
 ## A minute back on a long prompt
 
@@ -12,10 +20,11 @@ I ran the same quantized Qwen model using two different inference engines. Quant
 | --- | ---: | ---: |
 | 15,000 tokens | 28–29 seconds | 11 seconds |
 | 48,000 tokens | 92–98 seconds | 36–38 seconds |
+| 101,000 tokens | 242 seconds | 81 seconds |
 
 These are rounded times to the first token from two benchmark passes per engine on one Mac. They include the work needed to begin responding. A long answer still takes time to generate. The engines used different acceleration methods, so this comparison applies to the two setups I tried.
 
-I picked Splash for everyday use. I kept llama.cpp available because one task kept going wrong on Splash. I asked the model to find items in a long list and count them. Across the runs in my final comparison, it missed the same example eight times out of eight. On llama.cpp it got that example right four times out of four. Now I’d have the model return the items, check them against the source and let Python count them.
+I picked Splash for everyday use. I kept llama.cpp available because one task kept going wrong on Splash. I asked the model to find items in a long list and count them. Across the runs in my final comparison, it missed the same example eight times out of eight. On llama.cpp it got that example right four times out of four. Now the model returns the items, and Python checks them against the source and counts them.
 
 ## It fit this morning. Why won’t it run now?
 
@@ -37,16 +46,35 @@ I made 12 fictional cases and shuffled them through three passes. Each had four 
 | Qwen every time | 36/36 | 36 |
 | Rules first, Qwen for prose | 36/36 | 12 |
 
-The rules alone held 12 cases that could have been assigned. Adding Qwen for those cases avoided 24 of the 36 calls the model-only approach made. That says something useful about this mix of work. It doesn’t tell me how well the system would handle 36 unfamiliar tickets, or whether it could retrieve the right records in the first place. I supplied the records.
+The rules alone held 12 cases that could have been assigned. Adding Qwen for those cases avoided 24 of the 36 calls the model-only approach made. This was a small test with cases I made up, and I supplied the right records. I don’t know yet how it would do on 36 unfamiliar tickets.
 
-## What I want to try next with Claude Code
+## Which jobs did I hand over?
 
-![Proposed trial. Claude Code helps set a test. Qwen extracts claims locally. A script checks references. I approve aggregate results before Claude Code reviews them.](milestones.png)
+I gave Qwen 40 of my study notes, and Claude checked what came back against the originals.
 
-For a batch of study notes, I’d ask Claude Code to help define what a good note needs. One test could be whether every numerical claim points back to a source passage. I’d keep the source material on the Mac, use Qwen to suggest claims and have a local script flag missing references.
+| Job | How Qwen did | Who does it now |
+| --- | --- | --- |
+| Pull out the key points | 48 of 49, in the 4 or so notes checked in full. It also invented one step and dropped one caution | Qwen, and someone checks |
+| Copy quotes exactly | 274 of 274 | Qwen, and Python checks each one |
+| Decide whether a note says something new | Agreed with Claude on 14 of 20 | Claude |
+| Count items in a long list | Wrong on the same example, 8 times out of 8 | Python |
 
-At the first milestone I’d share only reviewed aggregate counts and an invented example of a failure. Claude Code could help me decide which check to change. I’d then try the revision on fresh material and count how often I still had to correct a note myself.
+Agreeing 14 times out of 20 sounds close. It means six notes I'd have read for nothing or skipped by mistake, so I kept that job with Claude.
 
-I’d hold back a fresh batch for the final check. I’d compare the time I spend correcting notes and the fraction of unsupported claims that slip through. I’d also log deferred jobs, since even a highly accurate worker is frustrating if it’s rarely available.
+## The leak was in my checking step
 
-That experiment is still ahead of me. A local model can reduce cloud calls, but whatever I put in a cloud review is still leaving the machine.
+I tested the setup with a made-up private document. The local model did its job and nothing left the laptop. Then my check ran. It searched the file for a date of birth to confirm the answer, and printed the matching line into the cloud conversation.
+
+I replaced that step with a tool that only returns how many times a value appears. When I ran the same test again, nothing was sent.
+
+## A wrong answer that was really a refusal
+
+To test long documents, I hid an "access code" in the text and asked for it. At about 48,000 tokens, one of my two test prompts failed 6 times out of 6 on llama.cpp. It looked like the model had forgotten.
+
+Then I read the replies. It had found the code and refused to repeat it, because a secret code hidden in a document looks like a trick. I swapped in an ordinary fact at the same spot and it found it. The test was badly written. The model's memory was fine.
+
+## What I want to try next
+
+A fresh batch of study notes. Qwen suggests the claims, a script flags any claim without a source, and I time how long I spend fixing them. I haven't run it yet.
+
+The private notes stay on the Mac. Claude would only see the counts I've approved, because whatever I put in a cloud review has left the machine.

@@ -14,7 +14,7 @@ Philip Kiely’s [Inference Engineering](https://www.baseten.co/inference-engine
 - Hugging Face, [How caching works](https://huggingface.co/docs/transformers/en/cache_explanation). Reusing keys and values while generating a sequence.
 - Dao and colleagues, [FlashAttention](https://arxiv.org/abs/2205.14135). How avoiding trips to slower memory can make attention faster.
 - Kwon and colleagues, [PagedAttention](https://arxiv.org/abs/2309.06180). Allocating memory for concurrent requests.
-- The milestone illustration was drawn with my adaptation of [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow).
+- The workflow diagrams were drawn with my adaptation of [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow).
 
 ## A closer look
 

@@ -1,4 +1,55 @@
-# Did my parcel arrive on time?
+# Inference engineering, the short version
+
+How a language model answers a question, explained with one parcel receipt. The [full Atlas](https://karthikram398.github.io/inference-atlas/) follows the same missing delivery in much more depth, with diagrams you can play with.
+
+**In five minutes**
+
+- A model predicts the next word from everything in front of it. If a fact is missing, it can still sound sure. (Chapters 1 to 4)
+- Searching for the right record, or letting the model say "I don't know", often helps more than a bigger model. (5 and 6)
+- On your own computer, memory decides what runs. The model takes most of it, and long conversations take more. (7 to 10)
+- The wait has two parts: reading your prompt, then writing the answer. Find out which one is slow before you fix anything. (11 to 13)
+- A cheaper model can cost more once you count the time spent checking its work. (14 to 17)
+
+## Chapters
+
+**Start here: how a model works**
+
+| | The question | What you’ll understand |
+| ---: | --- | --- |
+| 1 | [Did my parcel arrive on time?](#1-did-my-parcel-arrive-on-time) | The one example the whole guide uses |
+| 2 | [What does a machine learn?](#2-what-does-a-machine-learn) | Weights, loss and training |
+| 3 | [What changes with a language model?](#3-what-changes-with-a-language-model) | Tokens, attention, and why a confident answer can be wrong |
+| 4 | [What if the photo cuts off a word?](#4-what-if-the-photo-cuts-off-a-word) | How a model reads images, and what OCR loses |
+| 5 | [How does the answer reach beyond the receipt?](#5-how-does-the-answer-reach-beyond-the-receipt) | Search, tools and retrieval |
+| 6 | [Would thinking longer settle the dispute?](#6-would-thinking-longer-settle-the-dispute) | When a second pass helps and when it repeats the mistake |
+
+**What runs on your machine**
+
+| | The question | What you’ll understand |
+| ---: | --- | --- |
+| 7 | [What actually runs the model?](#7-what-actually-runs-the-model) | Weights, tokenizer, chat template and engine |
+| 8 | [Where does the buyer’s data travel?](#8-where-does-the-buyers-data-travel) | What leaves your machine, even with a local model |
+| 9 | [What has to fit in memory?](#9-what-has-to-fit-in-memory) | Quantization, and why long chats need more room |
+| 10 | [What does the model keep between words?](#10-what-does-the-model-keep-between-words) | The KV cache, and sharing it |
+
+**Why it feels slow**
+
+| | The question | What you’ll understand |
+| ---: | --- | --- |
+| 11 | [Where did the time go?](#11-where-did-the-time-go) | Reading the prompt (prefill) and writing the answer (decode) |
+| 12 | [Why did a twice-as-fast model save only two seconds?](#12-why-did-a-twice-as-fast-model-save-only-two-seconds) | Amdahl’s law, and fixing the right wait |
+| 13 | [What changes when other people show up?](#13-what-changes-when-other-people-show-up) | Batching, queues and caches |
+
+**Deciding if it’s good enough**
+
+| | The question | What you’ll understand |
+| ---: | --- | --- |
+| 14 | [How do you read a paper about this problem?](#14-how-do-you-read-a-paper-about-this-problem) | Turning a benchmark into a decision |
+| 15 | [What would convince me it works?](#15-what-would-convince-me-it-works) | Evals, and testing one step at a time |
+| 16 | [When does the cheaper answer cost more?](#16-when-does-the-cheaper-answer-cost-more) | Price per call against price per correct answer |
+| 17 | [What should the buyer hear?](#17-what-should-the-buyer-hear) | Saying what you know and what you don’t |
+
+## 1. Did my parcel arrive on time?
 
 Here’s the receipt I use to explain most of what I’ve learned about language models.
 
