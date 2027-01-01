@@ -1,0 +1,7 @@
+case_id,route,first_ms,elapsed_ms,review_s,edits,fix_s,usage_usd,outcome
+A,cloud,800,8000,20,0,0,0.14,accepted
+A,local,400,5000,20,1,30,0.02,accepted
+B,cloud,1000,10000,30,0,0,0.14,accepted
+B,local,500,6000,30,1,30,0.02,accepted
+C,cloud,1200,12000,40,0,0,0.14,accepted
+C,local,600,7000,40,1,30,0.02,accepted

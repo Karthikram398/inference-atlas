@@ -77,6 +77,6 @@ Then I read the replies. The model refused to repeat the code. I swapped in an o
 
 ## What I want to try next
 
-A fresh batch of study notes. Qwen suggests the claims, a script flags any claim without a source, and I time how long I spend fixing them. I haven't run it yet.
+A fresh batch of study notes. Qwen suggests the claims, a script flags any claim without a source, and I time how long I spend fixing them. I haven't run it yet. I built a [cost comparison](lab/COSTS.md) to see how much correction time would erase a cheaper model’s savings. The example uses invented prices and timings.
 
 The private notes stay on the Mac. Claude would only see the counts I've approved, because whatever I put in a cloud review has left the machine.
