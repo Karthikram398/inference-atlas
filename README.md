@@ -6,6 +6,14 @@ I wanted to understand where that minute went. I started taking notes as I read 
 
 **[Read Inference Atlas](https://karthikram398.github.io/inference-atlas/)** · [Short text edition](GUIDE.md) · [My Mac experiments](MAC.md)
 
+## Two rules tied on accuracy. Which one would I use?
+
+A support ticket names Cedar as the owner. A note on that same record says Cedar withdrew and Atlas took over. My first rule sent it to Cedar without reading the note.
+
+I [tested four tickets with both an owner and a note](lab/README.md#when-the-field-and-the-note-disagree). Trusting the field made two wrong assignments. Holding all four for review prevented those mistakes but delayed two clear assignments. Both rules got two decisions right.
+
+I chose review for these mixed records because a wrong handoff can leave someone waiting on a team that has already stepped away. If most notes simply confirm the owner, I’d revisit how much extra work that creates.
+
 ## Why the guide starts with a missing parcel
 
 It’s Friday. A buyer says their order hasn’t arrived. The receipt says delivery was promised for Thursday. What can you tell them?
@@ -39,7 +47,7 @@ That changed what I ask for. I want to see which items the model selected before
 | How much can I run on my computer? | [Inside a 48 GB Mac](https://karthikram398.github.io/inference-atlas/#mac) |
 | What actually moves through memory? | [The 3D lab](https://karthikram398.github.io/inference-atlas/#space) |
 | How do I trace a wrong answer? | [Evidence and reliability](https://karthikram398.github.io/inference-atlas/#quality) |
-| When can I skip a model call? | [A small experiment with 12 fictional cases](lab/README.md) |
+| When can I skip a model call? | [Compare rules and a local model on 12 fictional tickets](lab/README.md) |
 
 <details>
 <summary>All 17 chapters, in reading order</summary>

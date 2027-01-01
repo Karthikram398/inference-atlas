@@ -20,6 +20,33 @@ class Routing(unittest.TestCase):
         p = {'ticket':2, 'revision':1, 'rows':[{'ticket':2,'revision':1,'owner':'Unknown'}]}
         self.assertEqual(r.decide(p), r.HOLD)
 
+    def test_single_record_disagreement(self):
+        packet = dict(ticket=1, revision=2, rows=[
+            dict(ticket=1, revision=2, owner='Cedar',
+                 note='Cedar withdrew. Atlas accepted ownership.')])
+        self.assertEqual(r.decide(packet), r.HOLD)
+
+    def test_note_boundaries(self):
+        row = dict(ticket=1, revision=2, owner='Cedar')
+        p = dict(ticket=1, revision=2, rows=[row])
+        for note in (None, '', '  '):
+            row['note'] = note
+            self.assertEqual(r.decide(p), 'Cedar')
+        row['note'] = []
+        self.assertEqual(r.decide(p), r.HOLD)
+        del row['owner']
+        row['note'] = '  '
+        self.assertEqual(r.decide(p), r.HOLD)
+        row['note'] = 'Cedar accepted.'
+        self.assertIsNone(r.decide(p))
+
+    def test_other_rows_do_not_override_current_owner(self):
+        p = dict(ticket=1, revision=2, rows=[
+            dict(ticket=1, revision=2, owner='Cedar'),
+            dict(ticket=1, revision=1, owner='Birch', note='Withdrawn.'),
+            dict(ticket=2, revision=2, owner='Atlas', note='Wrong team.')])
+        self.assertEqual(r.decide(p), 'Cedar')
+
     def test_hold_everything(self):
         result = r.evaluate(lambda packet: r.HOLD)
         self.assertEqual(result['model']['correct'], 18)
@@ -57,6 +84,14 @@ class Routing(unittest.TestCase):
         self.assertEqual(scores['model_calls'], 12)
         self.assertEqual(len(calls), 12)
         self.assertEqual(scores['correct'], 24)
+
+    def test_mixed_records_keep_costs_separate(self):
+        results = r.mixed_record_check()
+        self.assertEqual(results['field_first'], dict(total=4, correct=2,
+                         wrong_team=2, unnecessary_hold=0))
+        self.assertEqual(results['review_mixed'], dict(total=4, correct=2,
+                         wrong_team=0, unnecessary_hold=2))
+        self.assertEqual(r.evaluate()['rule_only']['total'], 36)
 
     def test_offline(self):
         self.assertEqual(list(r.evaluate()), ['rule_only'])

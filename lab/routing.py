@@ -52,9 +52,16 @@ def decide(packet):
     if len(matches) != 1:
         return HOLD
     row = matches[0]
+    note = row.get('note')
+    if note is not None and not isinstance(note, str):
+        return HOLD
+    has_note = bool(note and note.strip())
     if 'owner' in row:
+        # No precedence contract. Even a valid field may have been superseded.
+        if has_note:
+            return HOLD
         return row['owner'] if row['owner'] in TEAMS else HOLD
-    return None if row.get('note') else HOLD
+    return None if has_note else HOLD
 
 
 def metrics(events):
@@ -106,9 +113,30 @@ def evaluate(predict=None, rounds=3):
     return results
 
 
+def mixed_record_check():
+    """Compare rules on four synthetic records with explicit target decisions."""
+    examples = [
+        ('Cedar', 'Cedar withdrew. Atlas accepted ownership.', HOLD),
+        ('Atlas', 'Assignment cancelled. Waiting for a replacement.', HOLD),
+        ('Delta', 'Delta confirmed ownership.', 'Delta'),
+        ('Birch', 'Customer prefers an afternoon update.', 'Birch'),
+    ]
+    events = {'field_first': [], 'review_mixed': []}
+    for owner, note, expected in examples:
+        row = dict(ticket=1, revision=2, owner=owner, note=note)
+        packet = dict(ticket=1, revision=2, rows=[row])
+        # Every fixture has a valid owner and one current row. The previous
+        # rule always took the owner field on those inputs.
+        for policy, answer in [('field_first', owner), ('review_mixed', decide(packet))]:
+            events[policy].append((answer, expected, 0, False))
+    fields = ('total', 'correct', 'wrong_team', 'unnecessary_hold')
+    return {policy: {k: v for k, v in metrics(rows).items() if k in fields}
+            for policy, rows in events.items()}
+
+
 if __name__ == '__main__':
     import json
-    print(json.dumps(evaluate(), indent=2))
+    print(json.dumps({**evaluate(), 'mixed': mixed_record_check()}, indent=2))
 
 
 def gated_trial(predict):

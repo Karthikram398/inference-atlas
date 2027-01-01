@@ -5,7 +5,7 @@ Qwen is a free model I run on my own MacBook. llama.cpp and Splash are two progr
 **In short**
 
 - I let a local model **read and extract**. I don't let it **count, compare or judge**.
-- I chose the faster program, knowing it gets one counting question wrong every time. Python counts now, so I don't pay for that mistake.
+- I chose the faster program even though it repeatedly missed one counting question. Python counts now. I still need to check whether the model found every item.
 - Running the model on my laptop wasn't enough to keep things private. In a test with a made-up document, my own checking step sent a line of it to the cloud.
 
 ![Who does what. I set the goal and the bar, Claude plans, Qwen reads on my Mac, Python counts and checks, and I decide whether it's good enough.](who-does-what.png)
@@ -36,7 +36,7 @@ That changed what I check before starting a batch. Can the machine take the next
 
 ## Does every task need a model?
 
-Imagine a support ticket with two names in its history. One team offered to help. Another accepted responsibility. A model might help interpret that sentence. If the current record already has a single owner in a dedicated field, Python can read it directly.
+Imagine a support ticket with two names in its history. One team offered to help. Another accepted responsibility. A model might help interpret that sentence. If the current record lists one owner and no note, Python can read the field directly.
 
 I made 12 fictional cases and shuffled them through three passes. Each had four records. The code checked the ticket and revision, held missing or conflicting evidence for review, and asked Qwen only when the assignment was in prose.
 
@@ -46,7 +46,9 @@ I made 12 fictional cases and shuffled them through three passes. Each had four 
 | Qwen every time | 36/36 | 36 |
 | Rules first, Qwen for prose | 36/36 | 12 |
 
-The rules alone held 12 cases that could have been assigned. Adding Qwen for those cases avoided 24 of the 36 calls the model-only approach made. This was a small test with cases I made up, and I supplied the right records. I don’t know yet how it would do on 36 unfamiliar tickets.
+The rules alone held four assignable tickets on each pass. Asking Qwen to interpret just those notes saved 24 model calls across three passes. I supplied the records, so I still need to test retrieval errors and unfamiliar tickets.
+
+I later [tested four more tickets](lab/README.md#when-the-field-and-the-note-disagree) where one record contained both an owner and a note. Those results cover rules alone. I kept them separate from the original model comparison.
 
 ## Which jobs did I hand over?
 
@@ -59,19 +61,19 @@ I gave Qwen 40 of my study notes, and Claude checked what came back against the 
 | Decide whether a note says something new | Agreed with Claude on 14 of 20 | Claude |
 | Count items in a long list | Wrong on the same example, 8 times out of 8 | Python |
 
-Agreeing 14 times out of 20 sounds close. It means six notes I'd have read for nothing or skipped by mistake, so I kept that job with Claude.
+The models disagreed on six notes. Without an independent review, I can’t say which model was right. I kept Claude for now. Before switching, I’d label a fresh set myself and check how often each model would hide a genuinely new idea.
 
 ## The leak was in my checking step
 
 I tested the setup with a made-up private document. The local model did its job and nothing left the laptop. Then my check ran. It searched the file for a date of birth to confirm the answer, and printed the matching line into the cloud conversation.
 
-I replaced that step with a tool that only returns how many times a value appears. When I ran the same test again, nothing was sent.
+I replaced that step with a tool that only returns how many times a value appears. When I ran the same test again, the matching line stayed on my Mac.
 
 ## A wrong answer that was really a refusal
 
 To test long documents, I hid an "access code" in the text and asked for it. At about 48,000 tokens, one of my two test prompts failed 6 times out of 6 on llama.cpp. It looked like the model had forgotten.
 
-Then I read the replies. It had found the code and refused to repeat it, because a secret code hidden in a document looks like a trick. I swapped in an ordinary fact at the same spot and it found it. The test was badly written. The model's memory was fine.
+Then I read the replies. The model refused to repeat the code. I swapped in an ordinary fact at the same spot and it found it. I’d been scoring a refusal as a memory failure. That control tells me to track refusals separately when I test retrieval at longer lengths.
 
 ## What I want to try next
 
