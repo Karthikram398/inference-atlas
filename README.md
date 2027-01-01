@@ -1,95 +1,73 @@
-# Inference Atlas: inference engineering, explained simply
+# Inference Atlas
 
-What happens between asking an AI something and getting the answer back? That part is called inference. This guide explains it from the beginning, by following one missing parcel.
+I gave a language model a long document. It took more than a minute and a half to start answering. Then I ran the same model on the same Mac using a different program. This time it started answering in under 40 seconds.
 
-**[Open the interactive guide ↗](https://karthikram398.github.io/inference-atlas/)** · 17 chapters, 14 diagrams you can play with and a 3D lab · No sign-in or installation
+I wanted to understand where that minute went. I started taking notes as I read Philip Kiely’s [*Inference Engineering*](https://www.baseten.co/inference-engineering/book/) and watched talks about how language models work. Those notes grew into a guide to what happens between pressing Send and getting an answer you can use.
 
-**In short**
+**[Read Inference Atlas](https://karthikram398.github.io/inference-atlas/)** · [Short text edition](GUIDE.md) · [My Mac experiments](MAC.md)
 
-- **The problem:** I got a language model running on my 48 GB Mac. With a long document it took a minute and a half to start answering, and I wanted to know why.
-- **What I built:** the guide I wanted that day. It follows one parcel receipt, and each chapter opens up as far as you want to go.
-- **What I learned:** the faster setup kept getting one count wrong. I still chose it, and let Python do the counting. [Here's why](MAC.md).
+## Why the guide starts with a missing parcel
 
-## Pick where to start
+It’s Friday. A buyer says their order hasn’t arrived. The receipt says delivery was promised for Thursday. What can you tell them?
 
-- **I'm new to this.** Read [the parcel story](https://karthikram398.github.io/inference-atlas/#start) from top to bottom. You can stop there and still get the idea.
-- **I want to run a model on my own computer.** Go to [inside a local workstation](https://karthikram398.github.io/inference-atlas/#mac).
-- **Mine is slow.** Go to [where the seconds go](https://karthikram398.github.io/inference-atlas/#time).
-- **I have to decide if it's good enough.** Go to [did the system get it right](https://karthikram398.github.io/inference-atlas/#quality).
-- **Just show me what you tried.** Read [what I hand to my Mac, and what I don't](MAC.md).
+The date is easy to read. The hard part is noticing what it means. The receipt tells you when the seller promised delivery. You’d need another record to know whether the carrier delivered the parcel.
 
-## Why I built it
+I kept coming back to that example because it helped me decide what to fix. If a photo cuts off the word *promised*, I want to see what the model actually received. If the delivery scan belongs to a different order, I want to know how the system picked that record. Giving the model longer to think won’t recover the missing word or find the right order on its own.
 
-Most explanations I found were either "AI is like a brain" or a page of equations. I understood the words and still couldn't answer a simple question: should I buy more memory, pick a smaller model or write a shorter prompt?
+[Follow the buyer’s question](https://karthikram398.github.io/inference-atlas/#start) for the whole story. Open a diagram when you want more detail, then use **Back to story** to pick up where you left off. **Terms** explains unfamiliar words.
 
-So I kept one small example and asked everything through it. A receipt says a parcel was promised for Thursday. The delivery date is blank. Did it arrive on time? A careful person says "I can't tell". Getting a model to say the same thing takes you through almost everything in this guide.
+## What I changed on my Mac
 
-## All 17 chapters
+I measured how long it took two programs to produce the first token, the first piece of the answer. I timed two runs per program with the same compressed Qwen model on one 48 GB Mac.
 
-**Follow the parcel**
+| Approximate prompt length | llama.cpp | Splash |
+| --- | ---: | ---: |
+| 15,000 tokens | 28–29 seconds | 11 seconds |
+| 48,000 tokens | 92–98 seconds | 36–38 seconds |
 
-| | Chapter | What you'll understand |
-| ---: | --- | --- |
-| 0 | [Did the parcel arrive?](https://karthikram398.github.io/inference-atlas/#start) | The whole story, start to finish. Read this one first |
+I often want a short answer from a long document, so I chose Splash for everyday use. If I were writing long reports, I’d also time how long it takes to finish one. The two setups used different ways of accelerating the work, so these numbers describe my machine and settings.
 
-**How a model works**
+I kept llama.cpp installed. On a separate task, I asked the model to find and count items in a long list. Splash missed the same example eight times in eight attempts. With llama.cpp it got that example right four times in four attempts.
 
-| | Chapter | What you'll understand |
-| ---: | --- | --- |
-| 1 | [Inside inference](https://karthikram398.github.io/inference-atlas/#map) | A map of everything that happens after you press send |
-| 2 | [How a model writes an answer](https://karthikram398.github.io/inference-atlas/#model) | Tokens, attention, and why a confident answer can be wrong |
-| 3 | [What the model can perceive](https://karthikram398.github.io/inference-atlas/#media) | Images, voice and video, and what gets lost on the way in |
-| 4 | [How an answer becomes work](https://karthikram398.github.io/inference-atlas/#agent) | Agents, tools and looking things up |
-| 5 | [When to think longer](https://karthikram398.github.io/inference-atlas/#reason) | When a second pass helps, and when it repeats the mistake |
+That changed what I ask for. I want to see which items the model selected before I trust the total. Python can count a list perfectly even when the model left something out.
 
-**What runs on your machine**
+## Where to go next
 
-| | Chapter | What you'll understand |
-| ---: | --- | --- |
-| 6 | [From a download to a service](https://karthikram398.github.io/inference-atlas/#tools) | Model files, engines and apps, pulled apart |
-| 7 | [Inside a local workstation](https://karthikram398.github.io/inference-atlas/#mac) | What fits on a 48 GB Mac, and what leaves it |
-| 8 | [Why moving data takes time](https://karthikram398.github.io/inference-atlas/#chip) | Why a model can fit and still feel slow |
-| 9 | [From a Mac to a model](https://karthikram398.github.io/inference-atlas/#space) | The 3D lab. Watch one request move through memory |
-
-**Why it feels slow**
-
-| | Chapter | What you'll understand |
-| ---: | --- | --- |
-| 10 | [Where the seconds go](https://karthikram398.github.io/inference-atlas/#time) | Reading your prompt, then writing the answer |
-| 11 | [What does a faster run buy you?](https://karthikram398.github.io/inference-atlas/#measure) | Speed numbers, and what they hide |
-| 12 | [When requests compete](https://karthikram398.github.io/inference-atlas/#serve) | Queues, batches and sharing one model |
-| 13 | [Why keep a long history?](https://karthikram398.github.io/inference-atlas/#paper) | How to read a research paper, with one worked example |
-
-**Deciding if it's good enough**
-
-| | Chapter | What you'll understand |
-| ---: | --- | --- |
-| 14 | [Did the system get it right?](https://karthikram398.github.io/inference-atlas/#quality) | Evals, and finding the first step that went wrong |
-| 15 | [Who gets paid for the answer?](https://karthikram398.github.io/inference-atlas/#market) | What a correct answer really costs |
-| 16 | [Where the evidence comes from](https://karthikram398.github.io/inference-atlas/#sources) | Every source, with its limits |
-
-Short on time? [The short version](GUIDE.md) tells the same parcel story in plain text.
-
-## What I learned on my own Mac
-
-- **Most of the wait was reading.** With a prompt of about 100,000 tokens (a token is a word or part of one), one setup started answering after 242 seconds and the other after 81.
-- **Free memory shrinks as you work.** Three long jobs ran on a fresh start. After a batch of tests the same three were refused, because less memory was free.
-- **Some jobs don't need a model.** In a [small test](lab/README.md), simple rules handled two thirds of the decisions, and the model was only needed for the rest.
-
-The full story, with what went wrong, is in [What I hand to my Mac, and what I don't](MAC.md).
-
-## What I used
-
-| Part | Choice |
+| If you’re wondering… | Start here |
 | --- | --- |
-| Guide | One HTML file, with [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow) diagrams inside |
-| Model | Qwen4-35B-A3B, compressed to about 4 bits |
-| Engines | Splash every day, llama.cpp when I need a second opinion |
-| Machine | MacBook Pro, M5 Pro, 48 GB |
-| Building it | AI coding tools wrote most of the page with me. The questions, the experiments and the decisions are mine |
+| Why does the first word take so long? | [Time spent reading and writing](https://karthikram398.github.io/inference-atlas/#time) |
+| How much can I run on my computer? | [Inside a 48 GB Mac](https://karthikram398.github.io/inference-atlas/#mac) |
+| What actually moves through memory? | [The 3D lab](https://karthikram398.github.io/inference-atlas/#space) |
+| How do I trace a wrong answer? | [Evidence and reliability](https://karthikram398.github.io/inference-atlas/#quality) |
+| When can I skip a model call? | [A small experiment with 12 fictional cases](lab/README.md) |
 
-## Where the ideas came from
+<details>
+<summary>All 17 chapters, in reading order</summary>
 
-Philip Kiely's [Inference Engineering](https://www.baseten.co/inference-engineering/book/) got me started. The [full list of books, talks and papers](CREDITS.md) is here.
+- 00 · [Did the parcel arrive?](https://karthikram398.github.io/inference-atlas/#start)
+- 01 · [Inside inference](https://karthikram398.github.io/inference-atlas/#map)
+- 02 · [How a model writes an answer](https://karthikram398.github.io/inference-atlas/#model)
+- 03 · [What the model can perceive](https://karthikram398.github.io/inference-atlas/#media)
+- 04 · [How an answer becomes work](https://karthikram398.github.io/inference-atlas/#agent)
+- 05 · [When to think longer](https://karthikram398.github.io/inference-atlas/#reason)
+- 06 · [From a download to a service](https://karthikram398.github.io/inference-atlas/#tools)
+- 07 · [Inside a local workstation](https://karthikram398.github.io/inference-atlas/#mac)
+- 08 · [Why moving data takes time](https://karthikram398.github.io/inference-atlas/#chip)
+- 09 · [From a Mac to a model](https://karthikram398.github.io/inference-atlas/#space)
+- 10 · [Where the seconds go](https://karthikram398.github.io/inference-atlas/#time)
+- 11 · [What does a faster run buy you?](https://karthikram398.github.io/inference-atlas/#measure)
+- 12 · [When requests compete](https://karthikram398.github.io/inference-atlas/#serve)
+- 13 · [Reading the MFlashKV paper](https://karthikram398.github.io/inference-atlas/#paper)
+- 14 · [Did the system get it right?](https://karthikram398.github.io/inference-atlas/#quality)
+- 15 · [Who gets paid for the answer?](https://karthikram398.github.io/inference-atlas/#market)
+- 16 · [Where the evidence comes from](https://karthikram398.github.io/inference-atlas/#sources)
 
-The receipt and the routing cases are made up. The Mac timings come from one machine, and the sliders use example numbers, so treat them as a way to think and check your own setup.
+</details>
+
+## Reading offline and checking the sources
+
+The guide fits in [one HTML file](index.html). Download the raw file and open it in a browser. The diagrams and calculators work offline. You’ll need a connection to follow links to the original papers and talks.
+
+The parcel is fictional. The sliders use illustrative numbers. The [experiment notes](MAC.md) explain what I measured on my own machine.
+
+I used [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow) for the diagrams and AI coding tools to help build the guide. I’ve collected the [books, talks and papers](CREDITS.md) that helped me, with [more detailed notes on the sources](https://karthikram398.github.io/inference-atlas/#sources).
