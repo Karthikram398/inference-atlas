@@ -78,4 +78,4 @@ The guide fits in [one HTML file](index.html). Download the raw file and open it
 
 The parcel is fictional. The sliders use illustrative numbers. The [experiment notes](MAC.md) explain what I measured on my own machine.
 
-I used [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow) for the diagrams and AI coding tools to help build the guide. I’ve collected the [books, talks and papers](CREDITS.md) that helped me, with [more detailed notes on the sources](https://karthikram398.github.io/inference-atlas/#sources).
+I used [Excaliflow](https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_llm_apps/excaliflow) for the diagrams and AI coding tools to help build the guide. To show which component calls which, I contributed [sequence diagram support](https://github.com/Shubhamsaboo/awesome-llm-apps/pull/1442) to Excaliflow. I’ve collected the [books, talks and papers](CREDITS.md) that helped me, with [more detailed notes on the sources](https://karthikram398.github.io/inference-atlas/#sources).
